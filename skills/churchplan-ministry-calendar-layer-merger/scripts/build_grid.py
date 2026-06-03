@@ -59,7 +59,13 @@ def main():
         year = int(sys.argv[1])
     except ValueError:
         print(f"[오류] year 정수여야 함: {sys.argv[1]}"); sys.exit(2)
-    weeks = build_grid(year)
+    # year 범위 가드 — dt.date 유효범위(1~9999) + Computus 관례(1583~9999) 밖이면 raw traceback 대신 EXIT 2.
+    if not (1583 <= year <= 9999):
+        print(f"[오류] year 범위 밖(1583~9999 필요): {year}"); sys.exit(2)
+    try:
+        weeks = build_grid(year)
+    except (ValueError, OverflowError) as e:
+        print(f"[오류] 격자 산출 실패(year={year}): {e}"); sys.exit(2)
     print(json.dumps({"weeks": weeks}, ensure_ascii=False, indent=2))
     sys.exit(0)
 
